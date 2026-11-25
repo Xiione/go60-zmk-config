@@ -27,7 +27,7 @@ COPY --chmod=755 <<EOF /bin/entrypoint.sh
 #!/usr/bin/env bash
     set -euo pipefail
     : "\${ZMK_REPOSITORY:=moergo-sc/zmk}"
-    : "\${ZMK_REF:=refs/pull/36/head}"
+    : "\${ZMK_REF:=22d6941d055bf05f006c9d4d7088e9564d31ba3a}"
 
     echo "Checking out \$ZMK_REF from \$ZMK_REPOSITORY" >&2
     cd /src
