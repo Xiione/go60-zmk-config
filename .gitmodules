@@ -8,3 +8,9 @@
 	path = tools/zmk-layout-rs
 	url = https://github.com/Xiione/zmk-layout-rs.git
 	branch = xiione/go60-editor-export
+[submodule "modules/zmk-raw-touch"]
+	path = modules/zmk-raw-touch
+	url = https://github.com/kalakris/zmk-raw-touch.git
+[submodule "modules/cirque-input-module"]
+	path = modules/cirque-input-module
+	url = https://github.com/kalakris/cirque-input-module.git

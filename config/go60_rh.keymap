@@ -1,0 +1,2 @@
+#include "go60.keymap"
+#include "raw-touch-peripheral.dtsi"

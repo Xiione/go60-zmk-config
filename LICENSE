@@ -2,6 +2,10 @@ MIT License
 
 Copyright (c) 2022 MoErgo
 
+RawTouch Go60 overlays adapted from kalakris/go60-rawtouch-config:
+Copyright (c) 2025 MoErgo
+Copyright (c) 2026 Mrinal Kalakrishnan
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

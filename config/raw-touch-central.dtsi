@@ -1,0 +1,105 @@
+#include "raw-touch-glidepoint.dtsi"
+#include <raw_touch/processors.dtsi>
+
+/ {
+    /* Left pad, attached to this half. */
+    raw_touch_left: raw_touch_left {
+        compatible = "zmk,raw-touch-pad";
+        device = <&glidepoint>;
+        pad-id = <0>;
+
+        /* The stock mounting, moved here from the driver node. */
+        rotate-90;
+        y-invert;
+
+        /* Allow the app to distinguish a click from a coast-catching tap. */
+        tap-click;
+        tap-click-while-scrolling;
+    };
+
+    /* Right pad, relayed from the right half through the split link. */
+    raw_touch_right: raw_touch_right {
+        compatible = "zmk,raw-touch-pad";
+        device = <&cirque_split>;
+        pad-id = <1>;
+        tap-click-while-scrolling;
+        rotate-90;
+        y-invert;
+        tap-click;
+    };
+
+    input_processors {
+        /* Every listener needs its own idle-filter instance. The left
+         * pad's listener uses the one raw_touch/processors.dtsi provides;
+         * this one is for the right pad's listener. */
+        zip_raw_touch_idle_filter_right: zip_raw_touch_idle_filter_right {
+            compatible = "zmk,input-processor-raw-touch-idle-filter";
+            #input-processor-cells = <0>;
+        };
+    };
+};
+
+/* Absolute deltas are about 4.2 times the old relative deltas. Keep
+ * numerators small: PR36 scales in int16_t, and pad axes are 12-bit. */
+&cirque_rh_listener {
+    input-processors = <&zip_temp_layer LAYER_Mouse_auto 37>,
+                       <&zip_xy_scaler 5 7>,
+                       <&zip_raw_touch_idle_filter_right>;
+    layer_Mouse_slow {
+        input-processors = <&zip_xy_scaler 5 14>,
+                           <&zip_raw_touch_idle_filter_right>;
+    };
+    layer_Mouse_fast {
+        input-processors = <&zip_xy_scaler 5 7>,
+                           <&zip_raw_touch_idle_filter_right>;
+    };
+    layer_Mouse_warp {
+        input-processors = <&zip_xy_scaler 1 1>,
+                           <&zip_raw_touch_idle_filter_right>;
+    };
+    layer_Mouse_to_scroll {
+        input-processors = <&zip_raw_touch_scroll>,
+                           <&zip_xy_scaler 5 63>,
+                           <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                           <&zip_xy_to_scroll_mapper>,
+                           <&zip_raw_touch_idle_filter_right>;
+    };
+};
+
+&cirque_lh_listener {
+    input-processors = <&zip_raw_touch_scroll>,
+                       <&zip_xy_scaler 5 84>,
+                       <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                       <&zip_xy_to_scroll_mapper>,
+                       <&zip_click_to_right_click_mapper>,
+                       <&zip_raw_touch_idle_filter>;
+    layer_Mouse_slow {
+        input-processors = <&zip_raw_touch_scroll>,
+                           <&zip_xy_scaler 5 336>,
+                           <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                           <&zip_xy_to_scroll_mapper>,
+                           <&zip_click_to_right_click_mapper>,
+                           <&zip_raw_touch_idle_filter>;
+    };
+    layer_Mouse_fast {
+        input-processors = <&zip_raw_touch_scroll>,
+                           <&zip_xy_scaler 7 44>,
+                           <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                           <&zip_xy_to_scroll_mapper>,
+                           <&zip_click_to_right_click_mapper>,
+                           <&zip_raw_touch_idle_filter>;
+    };
+    layer_Mouse_warp {
+        input-processors = <&zip_raw_touch_scroll>,
+                           <&zip_xy_scaler 7 22>,
+                           <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
+                           <&zip_xy_to_scroll_mapper>,
+                           <&zip_click_to_right_click_mapper>,
+                           <&zip_raw_touch_idle_filter>;
+    };
+    layer_Mouse_to_scroll {
+        input-processors = <&zip_xy_scaler 5 7>,
+                           <&zip_click_to_right_click_mapper>,
+                           <&zip_raw_touch_idle_filter>;
+    };
+};
