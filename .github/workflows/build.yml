@@ -4,7 +4,7 @@ on: [push, pull_request, workflow_dispatch]
 
 env:
   ZMK_REPOSITORY: moergo-sc/zmk
-  ZMK_REF: refs/pull/36/head
+  ZMK_REF: 22d6941d055bf05f006c9d4d7088e9564d31ba3a
 
 jobs:
   build:

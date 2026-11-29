@@ -10,7 +10,23 @@ These steps will get you using your keymap on your keyboard in the fastest time 
 
 If you are looking to dig deeper into ZMK and develop new functionality, it is recommended to follow the steps of installing ZMK as found on the official ZMK documentation site (linked below).
 
+## Local builds
+
+Initialize dependencies once with `git submodule update --init --recursive`. Run
+`./build.sh` on macOS or Linux with Docker and Python 3. Each checkout keeps
+its own stopped Docker container with the Nix toolchain, per-half Ninja builds
+and a compiler cache. Edit the keymap or a listener overlay and run the same
+command again. Ninja reports work for each half, and the editor export runs
+when its inputs or output change. Both halves must succeed before the combined
+`go60.uf2` is replaced.
+
+Use `./build.sh --clean` to rebuild from an empty checkout-specific cache.
+An optional firmware ref (or `ZMK_REF`) and `ZMK_REPOSITORY` work as before.
+Moving refs are refreshed on every build. CI and Windows continue using the
+clean Nix build.
+
 ## Resources
+
 - The [official MoErgo Go60 Support](https://moergo.com/go60-support) web site. Go60 documentation and other technical resources.
 - The [official MoErgo Discord Server](https://moergo.com/discord). Instant conversations with other Go60 users.
 
@@ -20,13 +36,16 @@ If you are looking to dig deeper into ZMK and develop new functionality, it is r
 - The [official MoErgo ZMK Distribution](https://github.com/moergo-sc/zmk). Repository for ZMK firmware customized for Go60 and Glove80.
 
 ## Instructions
+
 1. Log into, or sign up for, your personal GitHub account.
 2. Create your own repository using this repository as a template ([instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)) and check it out on your local computer.
 3. Edit the keymap file(s) to suit your needs
 4. Commit and push your changes to your personal repo. Upon pushing it, GitHub Actions will start building a new version of your firmware with the updated keymap.
 
 ## Firmware Files
+
 To locate your firmware files and reflash your Go60...
+
 1. log into GitHub and navigate to your personal config repository you just uploaded your keymap changes to.
 2. Click "Actions" in the main navigation, and in the left navigation click the "Build" link.
 3. Select the desired workflow run in the centre area of the page (based on date and time of the build you wish to use). You can also start a new build from this page by clicking the "Run workflow" button.

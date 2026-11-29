@@ -1,24 +1,26 @@
-{ pkgs ?  import <nixpkgs> {}
-, firmware ? import ../src {}
-}:
+{ firmware ? import ../src {}, board ? null }:
 
 let
   config = ./.;
-
-  go60_left = (firmware.zmk.override {
-    board = "go60_lh";
-    shield = "raw_hid_adapter";
-    keymap = "${config}/go60_lh.keymap";
-    kconfig = "${config}/go60_lh.conf";
-    extraModules = [
-      ../modules/zmk-raw-hid
-      ../modules/zmk-hid-viz
-      ../modules/zmk-input-processor-scroll-inertia
-    ];
-  }).overrideAttrs (previous: {
-    # Upstream ZMK PR 3483. Nix applies this from the app source root.
-    patches = (previous.patches or []) ++ [ ./patches/zmk-scroll-resolution.patch ];
-  });
-  go60_right = firmware.zmk.override { board = "go60_rh"; keymap = "${config}/go60.keymap"; kconfig = "${config}/go60_rh.conf"; };
-
-in firmware.combine_uf2 go60_left go60_right "go60"
+  # PR36 selects the Cirque driver from zephyr.modules before adding extraModules.
+  # Substitute it there so only the absolute-mode driver's bindings are loaded.
+  zephyr = firmware.zephyr // {
+    modules = firmware.zephyr.modules // {
+      cirque-input-module = {
+        src = {
+          name = "cirque-input-module";
+          outPath = ../modules/cirque-input-module;
+        };
+      };
+    };
+  };
+  buildHalf = board: modules: firmware.zmk.override {
+    inherit board zephyr;
+    keymap = "${config}/${board}.keymap";
+    kconfig = "${config}/${board}.conf";
+    extraModules = [ ../modules/zmk-raw-touch ] ++ modules;
+  };
+  left = buildHalf "go60_lh" [ ../modules/zmk-raw-hid ../modules/zmk-hid-viz ];
+  right = buildHalf "go60_rh" [];
+in if board == null then firmware.combine_uf2 left right "go60"
+   else { go60_lh = left; go60_rh = right; }.${board}
