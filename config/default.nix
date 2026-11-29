@@ -1,4 +1,4 @@
-{ firmware ? import ../src {} }:
+{ firmware ? import ../src {}, board ? null }:
 
 let
   config = ./.;
@@ -22,4 +22,5 @@ let
   };
   left = buildHalf "go60_lh" [ ../modules/zmk-raw-hid ../modules/zmk-hid-viz ];
   right = buildHalf "go60_rh" [];
-in firmware.combine_uf2 left right "go60"
+in if board == null then firmware.combine_uf2 left right "go60"
+   else { go60_lh = left; go60_rh = right; }.${board}
