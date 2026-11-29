@@ -42,7 +42,7 @@
 /* Absolute deltas are about 4.2 times the old relative deltas. Keep
  * numerators small: PR36 scales in int16_t, and pad axes are 12-bit. */
 &cirque_rh_listener {
-    input-processors = <&zip_temp_layer LAYER_Mouse_auto 37>,
+    input-processors = <&zip_temp_layer LAYER_Mouse_auto 32>,
                        <&zip_xy_scaler 5 7>,
                        <&zip_raw_touch_idle_filter_right>;
     layer_Mouse_slow {
